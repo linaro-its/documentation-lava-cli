@@ -38,9 +38,11 @@ Profile names
 
 When you save one subscription, the prompt suggests ``default`` if you have
 no ``default`` profile yet. Otherwise it suggests a name made from the
-subscription's name, such as ``trusted-firmware``. Press Return to accept the
-suggestion. When you save several subscriptions, nothing is suggested, and
-you type a name for each one.
+subscription's name, such as ``trusted-firmware``. When you save several
+subscriptions, you are asked for a name for each one, and each prompt
+suggests a name made from that subscription's name. Press Return to accept a
+suggestion. Suggested names never clash with an existing profile or with a
+name you have already chosen.
 
 If you type the name of a profile that already exists, the CLI asks whether
 to replace it. Replacing is not the default: if you answer no, or just press
