@@ -16,8 +16,13 @@ flow:
 #. It exchanges your **email address** and **personal access token (PAT)**
    with SPIRE (the backend for Linaro's Solutions Hub) for your full authorization token.
 #. It reads your LAVA subscription rights from that token.
-#. It exchanges the full token for an authorization token that is scoped to the specific subscription,
-   which authorises every call the command makes to the Gateway.
+#. It sends your email address and PAT again, naming the subscription, for an
+   authorization token scoped to that subscription. This token authorises
+   every call the command makes to the Gateway.
+
+If your PAT is restricted to one subscription, the CLI can only use that
+subscription. Lab Admins need a PAT that is not restricted to a subscription
+(it may be restricted to a service) to work in customer lab subscriptions.
 
 Because tokens are always fetched fresh and never written to disk, there is no
 ``login`` or ``logout`` command.
