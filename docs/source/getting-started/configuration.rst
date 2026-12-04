@@ -7,18 +7,43 @@ The LAVA CLI stores named *configuration profiles* (also called *identities*)
 so that you do not have to type a subscription ID on every command. Each
 profile maps a name to a subscription.
 
+.. _config-location:
+
 Where the config lives
 ----------------------
 
-Profiles are stored in a YAML file at:
+Each build of the CLI keeps its profiles in its own YAML file. The production
+build (``lava-cli``) uses a ``production`` folder and the staging build
+(``staging-lava-cli``) uses a ``staging`` folder:
 
-.. code-block:: text
+.. list-table::
+   :header-rows: 1
+   :widths: 12 44 44
 
-   ~/.config/lava-cli/config.yaml
+   * - System
+     - ``lava-cli``
+     - ``staging-lava-cli``
+   * - Linux
+     - ``$XDG_CONFIG_HOME/lava-cli/production/config.yaml``
+     - ``$XDG_CONFIG_HOME/lava-cli/staging/config.yaml``
+   * - macOS
+     - ``~/Library/Application Support/lava-cli/production/config.yaml``
+     - ``~/Library/Application Support/lava-cli/staging/config.yaml``
+   * - Windows
+     - ``%AppData%\lava-cli\production\config.yaml``
+     - ``%AppData%\lava-cli\staging\config.yaml``
+
+On Linux, ``$XDG_CONFIG_HOME`` defaults to ``~/.config`` when it is not set,
+so the production file is usually
+``~/.config/lava-cli/production/config.yaml``.
 
 The file is created automatically the first time you save a profile. Writes
 are atomic (a temporary file is written and then renamed) so the config is not
 corrupted if a write is interrupted.
+
+Profiles saved with one build are not visible to the other.
+``staging-lava-cli`` starts with no profiles, so add the ones you need with
+``staging-lava-cli identities add``.
 
 A profile file looks like this:
 
@@ -43,6 +68,37 @@ profile.
    (``.``); spaces and other characters are rejected. This keeps names usable
    unquoted on the command line. Examples of valid names are ``default``,
    ``staging-team`` and ``ci``.
+
+Upgrading from an earlier version
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Earlier versions of the CLI kept the profiles of both builds in a single file,
+``config.yaml`` directly in the ``lava-cli`` folder, one level above the
+``production`` and ``staging`` folders (for example
+``~/.config/lava-cli/config.yaml`` on Linux).
+
+The first time you run the new ``lava-cli``, it copies that old file into the
+production folder if there is no production profile file yet. This happens
+once and prints nothing, so your existing profiles keep working.
+``staging-lava-cli`` does not copy the old file.
+
+The old file is left in place, and older versions of ``lava-cli`` still use
+it. Profiles you add with the new version are not visible to an older version,
+and profiles you add with an older version are not visible to the new one. Once
+you no longer run an older version, you can delete the old file.
+
+Cached data
+~~~~~~~~~~~
+
+The CLI caches the version compatibility information it downloads, again in a
+separate folder per build: ``lava-cli/production/`` or ``lava-cli/staging/``
+inside your user cache folder. The cache folder is ``$XDG_CACHE_HOME``
+(default ``~/.cache``) on Linux, ``~/Library/Caches`` on macOS and
+``%LocalAppData%`` on Windows.
+
+Earlier versions stored the files ``compatibility.json`` and ``compat_etag``
+directly in the ``lava-cli`` cache folder. The new version does not use them,
+so you can delete those two files.
 
 Selecting a profile
 -------------------
