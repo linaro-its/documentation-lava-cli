@@ -12,17 +12,28 @@ with (see :doc:`index`). Tools marked **Write** change LAVA state and are
 annotated so that MCP clients which support confirmation prompts can gate
 them before running.
 
+When a job or device can't be found, or belongs to another subscription,
+the error tells the assistant which subscription this server serves, so
+it can tell you to switch entries (see :doc:`clients`). If a job ID
+without a device matches on more than one LAVA instance, the request is
+refused and the error lists the matching devices.
+
 Example: investigating a failed job
 ------------------------------------
 
 A typical investigation starts with a prompt like:
 
-    "Job 412122 failed, can you tell me why?"
+    "Job 412122 failed on laa-00009-k3-am62p5-sk, can you tell me why?"
+
+Naming the device matters: job IDs are only unique within one LAVA
+instance, and the device tells the server which instance to ask. Every
+job tool takes an optional ``device`` parameter for this.
 
 An LLM connected to ``lava-cli mcp`` can work through this without any
 further help:
 
-#. Call ``job_show`` with ``job_id: "412122"`` to see the job's state,
+#. Call ``job_show`` with ``job_id: "412122"`` and
+   ``device: "laa-00009-k3-am62p5-sk"`` to see the job's state,
    health, device type and device.
 #. Call ``job_find_errors`` with the same ``job_id`` to pull just the
    error-level log entries, or ``job_logs`` (with a ``start``/``limit``
@@ -148,13 +159,21 @@ Devices
        ``Good``)
      - Write
 
-``worker`` and ``appliance_name`` are distinct identifiers: ``worker`` is
-the LAVA worker hostname (e.g. ``laa-00046``), assigned when the dispatcher
-was registered with LAVA. ``appliance_name`` is the LMS display name of the
-Linaro Automation Appliance behind that worker (e.g.
-``laa-46-remi-starterkv260``), and is ``null`` for devices on a shared LAVA
-worker rather than a dedicated appliance. The two names are not derived
-from each other.
+``worker`` is the hostname of the LAVA worker that controls the device,
+for example ``laa-00046``. It is the device's real identifier. An LAA
+(Linaro Automation Appliance) is a worker with a hostname of the form
+``laa-NNNNN``, and the device hostname usually starts with the same
+prefix.
+
+``appliance_name`` is the name the LAA's owner gave it, for example
+``laa-46-remi-starterkv260``. It is a free-text label and can differ from
+the worker hostname. A ``null`` value only means the name isn't
+available: it doesn't show that the device is on a shared worker.
+
+When ``devices_list`` can't fetch a device's details (for example a
+device that is known to the lab but not to LAVA, or a lookup that
+failed), that entry has a ``note`` explaining why and its other fields
+are empty.
 
 Device types
 ------------
@@ -233,11 +252,11 @@ Workers
      - Read-only
 
 ``hostname`` is the LAVA worker hostname (e.g. ``laa-00046``).
-``appliance_name`` is the LMS display name of the Linaro Automation
-Appliance behind that worker (e.g. ``laa-46-remi-starterkv260``) — a
-separate identifier assigned in a different system, not derived from the
-hostname — and is ``null`` for shared workers that have no dedicated
-appliance.
+``appliance_name`` is the name the LAA's owner gave it (e.g.
+``laa-46-remi-starterkv260``), a free-text label that can differ from the
+hostname. It is ``null`` when no name is available, which is normally a
+shared worker. A ``laa-NNNNN`` hostname shows an LAA even when the name
+is ``null``.
 
 Documentation
 -------------

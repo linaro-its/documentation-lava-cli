@@ -22,10 +22,12 @@ Usage
 
    lava-cli mcp [flags]
 
-By default the server speaks MCP over stdio, which is what most MCP
-clients expect when they launch the server themselves. Use
-``--transport streamable-http`` to instead run it as an HTTP server that
-clients connect to over the network.
+By default the server speaks MCP over stdio: your AI tool starts it and
+talks to it directly. This is the setup to use (see :doc:`clients`).
+
+``--transport streamable-http`` runs it as an HTTP server instead. It has
+no authentication, so any program that can reach the port can use the
+tools with your access. Don't use it with AI tools for now.
 
 Flags
 -----
@@ -61,25 +63,17 @@ precedence rules described in :ref:`configuration` and
 re-authenticate while it is running, and it does not let a client ask
 for a different subscription than the one it was started with.
 
-If you need to work with more than one subscription at the same time,
-run a separate server process per subscription, each pointed at a
-different identity, and give each HTTP server its own port:
-
-.. code-block:: bash
-
-   # Terminal 1: subscription "team-a"
-   lava-cli --identity team-a mcp
-
-   # Terminal 2: subscription "team-b", a different local port for HTTP
-   lava-cli --identity team-b mcp --transport streamable-http --port 8001
+To work with more than one subscription, give each identity its own
+entry in your AI tool and turn on only the one you need.
+:doc:`clients` shows how in Kiro, Codex, Claude Code and Claude Desktop.
 
 Next steps
 ----------
 
 * :doc:`tools` lists every tool the server exposes, grouped by area, and
   marks which ones change LAVA state.
-* :doc:`clients` walks through configuring specific MCP clients (such as
-  Claude Desktop and Kiro) to launch or connect to this server.
+* :doc:`clients` shows how to set up Kiro, Codex, Claude Code and Claude
+  Desktop, with one entry per identity.
 
 .. toctree::
    :maxdepth: 1
