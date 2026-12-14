@@ -39,6 +39,9 @@ Flags
    * - ``-d``, ``--device``
      - Fetch results via a specific device instead of at the subscription
        level.
+   * - ``--result``
+     - Only test cases with this result, for example ``fail``. Suites left
+       without cases are dropped.
    * - ``--json``
      - Output as JSON.
    * - ``--yaml``

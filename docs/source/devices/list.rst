@@ -28,6 +28,11 @@ Flags
      - Skip the per-device detail lookup and print hostnames only.
    * - ``-a``, ``--all``
      - Include retired devices in the listing.
+   * - ``--device-type``
+     - Only devices of this device type. Can't be used with ``--fast``.
+   * - ``--health``
+     - Only devices with this health, for example ``Bad``
+       (case-insensitive). Can't be used with ``--fast``.
    * - ``--json``
      - Output as JSON.
    * - ``--yaml``
@@ -46,6 +51,9 @@ Examples
 
    # Include retired devices
    lava-cli devices list --all
+
+   # Broken Raspberry Pi 4 boards
+   lava-cli devices list --device-type bcm2711-rpi-4-b --health Bad
 
 Output
 ------
