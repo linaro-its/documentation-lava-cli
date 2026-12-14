@@ -2,8 +2,10 @@ MCP tools
 =========
 
 This page enumerates every tool exposed by ``lava-cli mcp``, grouped by
-area (jobs, devices, device-types, workers, documentation), along with
-whether each tool is read-only or changes LAVA state. It is kept in sync
+area (jobs, devices, device types, device dictionaries, workers, system,
+documentation), along with whether each tool is read-only or changes LAVA
+or LMS state. :doc:`examples` shows what you can ask with them, and
+:doc:`prompts` describes the two ready-made prompts. It is kept in sync
 with the shipped tool registrations in ``lava-cli``'s
 ``cmd/mcp_tools_*.go`` files.
 
@@ -62,15 +64,26 @@ Jobs
      - Parameters
      - Read-only/Write
    * - ``jobs_list``
-     - List jobs in this subscription. Equivalent to ``lava-cli jobs
-       list``.
-     - ``device`` (optional), ``count`` (optional, default 25), ``start``
-       (optional), ``ordering`` (optional), ``health`` (optional),
-       ``state`` (optional), ``since`` (optional)
+     - List jobs in this subscription, most recent first. Equivalent to
+       ``lava-cli jobs list``, with more filters. See the notes below the
+       table.
+     - ``device``, ``count`` (default 25), ``start``, ``ordering``,
+       ``health``, ``state``, ``since``, ``health_check``,
+       ``description``, ``submit_time_after``, ``submit_time_before``,
+       ``device_type``, ``submitter``, ``worker`` (all optional)
+     - Read-only
+   * - ``jobs_stats``
+     - Count the finished jobs of each device and rank the devices by
+       failure rate (incomplete out of complete + incomplete). Also
+       counts the health-checks and the failed ones. Equivalent to
+       ``lava-cli jobs stats``.
+     - ``since`` (optional, minutes, default 1440), ``device_type``
+       (optional), ``worker`` (optional)
      - Read-only
    * - ``job_show``
      - Show details for one job: id, description, state, health, device
-       type, device, and timings.
+       type, device, timings, who submitted it, whether it is a
+       health-check, and LAVA's ``failure_comment`` for a failed job.
      - ``job_id`` (required), ``device`` (optional)
      - Read-only
    * - ``job_definition``
@@ -94,11 +107,25 @@ Jobs
        ``lava-cli jobs find-errors``.
      - ``job_id`` (required), ``device`` (optional)
      - Read-only
+   * - ``job_suites``
+     - List the test suites of one job with their number of passed,
+       failed, skipped and unknown test cases. Equivalent to ``lava-cli
+       jobs suites <job_id>``.
+     - ``job_id`` (required), ``device`` (optional)
+     - Read-only
    * - ``job_results``
-     - Fetch test results (suites and cases) for one job, optionally
-       filtered to a suite and/or case.
-     - ``job_id`` (required), ``device`` (optional), ``suite`` (optional),
-       ``case`` (optional)
+     - Fetch one page of a job's test results, grouped by suite,
+       optionally filtered to a suite, a case or a result. Each case
+       gives the log lines it came from.
+     - ``job_id`` (required), ``device``, ``suite``, ``case``, ``result``
+       (for example ``fail``), ``start``, ``limit`` (default 100) (all
+       optional)
+     - Read-only
+   * - ``job_validate``
+     - Check a job definition against LAVA's schema without submitting
+       it. Equivalent to ``lava-cli jobs validate``. Returns ``valid`` and
+       LAVA's message.
+     - ``definition`` (required), ``device`` (optional)
      - Read-only
    * - ``jobs_queue``
      - List queued and scheduled jobs for a device type. Equivalent to
@@ -124,6 +151,22 @@ Jobs
      - ``job_id`` (required), ``device`` (optional)
      - Write
 
+Notes on ``jobs_list``:
+
+* ``since`` keeps the jobs that *started* in the last N minutes, so jobs
+  still in the queue are left out. Use ``jobs_queue`` for those.
+* ``device_type``, ``submitter`` and ``worker`` are filtered by
+  ``lava-cli`` rather than by LAVA. It reads the jobs that match the
+  other filters, 100 at a time, until ``count`` of them match, and reads
+  at most 5000 jobs per call. When that limit stops the search, the
+  answer has ``scan_limit_reached: true``. Narrowing the request with
+  ``since``, ``state`` or ``health`` avoids it.
+* ``worker`` means the devices attached to that worker now.
+* ``submitter`` is the LAVA username that submitted the job, for example
+  ``lava-health`` for health-checks. Every job submitted through the LAVA
+  Gateway, including those from ``lava-cli``, carries the Gateway's LAVA
+  account here. ``job_show`` names the person who submitted it.
+
 Devices
 -------
 
@@ -147,16 +190,32 @@ Devices
        devices show <hostname>``.
      - ``hostname`` (required)
      - Read-only
+   * - ``device_type_devices``
+     - List the devices of one device type, optionally only those with
+       one health. Equivalent to ``lava-cli devices list --device-type
+       <name>``.
+     - ``name`` (required), ``health`` (optional), ``all`` (optional)
+     - Read-only
    * - ``device_tags``
      - List the tags configured on a device. Equivalent to ``lava-cli
        tags list --device <hostname>``.
      - ``device`` (required)
      - Read-only
    * - ``device_maintenance``
-     - Set a device's health to ``Maintenance`` or ``Good``. Equivalent to
-       ``lava-cli devices maintenance <hostname> --health <value>``.
-     - ``hostname`` (required), ``health`` (required, ``Maintenance`` or
-       ``Good``)
+     - Set a device's health. Equivalent to ``lava-cli devices
+       maintenance <hostname> --health <value>``, plus ``Unknown``, which
+       makes LAVA run a health-check before any other job. Returns the job
+       still running on the device as ``current_job``: putting a device in
+       maintenance doesn't cancel it.
+     - ``hostname`` (required), ``health`` (required, ``Maintenance``,
+       ``Good`` or ``Unknown``)
+     - Write
+   * - ``device_update``
+     - Change a device's description, device type or worker. Equivalent
+       to ``lava-cli devices update``. For an LAA device only the device
+       type can change.
+     - ``hostname`` (required), ``description``, ``device_type``,
+       ``worker`` (optional, at least one)
      - Write
 
 ``worker`` is the hostname of the LAVA worker that controls the device,
@@ -198,9 +257,10 @@ Device types
      - ``name`` (required)
      - Read-only
    * - ``device_type_template``
-     - Return the latest device dictionary template revision for a
-       device type. Equivalent to ``lava-cli device-types template get
-       <name>``.
+     - Return the latest config revision of a device type in LMS. Its
+       ``dictionary`` is the LAVA device dictionary of the device type's
+       LAA devices that aren't pinned to an older revision. Equivalent to
+       ``lava-cli device-types template get <name>``.
      - ``name`` (required)
      - Read-only
    * - ``device_type_health_check``
@@ -209,19 +269,78 @@ Device types
      - ``name`` (required)
      - Read-only
    * - ``device_type_template_set``
-     - Create a new device dictionary template revision for a device
-       type, preserving the existing health-check content unchanged.
+     - Create a new config revision of a device type with a new device
+       dictionary, keeping the existing health-check. It applies to every
+       unpinned appliance of the type; see :doc:`dictionaries`.
        Equivalent to ``lava-cli device-types template set <name>
        <file>``.
      - ``name`` (required), ``content`` (required), ``message``
        (optional)
      - Write
    * - ``device_type_health_check_set``
-     - Create a new health-check revision for a device type, preserving
-       the existing device dictionary template unchanged. Equivalent to
-       ``lava-cli device-types health-check set <name> <file>``.
+     - Create a new config revision of a device type with a new
+       health-check, keeping the existing device dictionary. It applies to
+       every unpinned appliance of the type. Equivalent to ``lava-cli
+       device-types health-check set <name> <file>``.
      - ``name`` (required), ``content`` (required), ``message``
        (optional)
+     - Write
+   * - ``device_type_update``
+     - Change a device type's display data in LMS. Only the given fields
+       change. Making a device type private hides it, and its configs,
+       from everyone without a grant.
+     - ``name`` (required), ``verbose_name``, ``description``,
+       ``vendor``, ``soc``, ``doc``, ``visibility`` (``public`` or
+       ``private``) (optional, at least one)
+     - Write
+
+``device_type_template`` returns the device dictionary that LMS keeps for
+the device type. It isn't LAVA's base Jinja2 device-type template, which
+the dictionary extends and which no tool can read. The Python ``lavacli``
+tool's MCP tool of the same name returns that base template instead.
+
+Device dictionaries (LAA devices)
+---------------------------------
+
+These tools work on the device dictionaries that LMS manages for LAA
+devices. :doc:`dictionaries` explains how revisions, pins and
+permissions work.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 32 32 18
+
+   * - Tool
+     - Description
+     - Parameters
+     - Read-only/Write
+   * - ``device_dictionary``
+     - Return the device dictionary an LAA device runs, with the config
+       revision, whether the device is pinned to it, and the latest
+       revision. Devices on shared workers are refused. Equivalent to
+       ``lava-cli devices dictionary <hostname>``.
+     - ``hostname`` (required)
+     - Read-only
+   * - ``device_type_configs``
+     - List a device type's config revisions, newest first, without their
+       text: author, message, dictionary size, whether there is a
+       health-check, and what LMS lets you do with the device type
+       (``perms``). Equivalent to ``lava-cli device-types configs
+       <name>``.
+     - ``name`` (required)
+     - Read-only
+   * - ``device_type_config``
+     - Return one config revision: its device dictionary, health-check,
+       author and message. ``lava-cli device-types template get <name>
+       --revision N`` prints the dictionary.
+     - ``name`` (required), ``revision`` (required)
+     - Read-only
+   * - ``device_pin_config``
+     - Pin an LAA device to one config revision of its device type, or
+       unpin it so it follows the latest revision. Only that device
+       changes. Equivalent to ``lava-cli devices pin`` and ``unpin``.
+     - ``hostname`` (required), ``revision`` (optional; leave it out to
+       unpin)
      - Write
 
 Workers
@@ -250,6 +369,13 @@ Workers
        ``lava-cli workers show <hostname>``.
      - ``hostname`` (required)
      - Read-only
+   * - ``worker_maintenance``
+     - Put a shared worker in Maintenance. Equivalent to ``lava-cli
+       workers maintenance <hostname>``. Its devices stop starting new
+       jobs; the jobs they are running carry on and are listed as
+       ``running_jobs``. No tool sets the worker back to Active.
+     - ``hostname`` (required)
+     - Write
 
 ``hostname`` is the LAVA worker hostname (e.g. ``laa-00046``).
 ``appliance_name`` is the name the LAA's owner gave it (e.g.
@@ -257,6 +383,26 @@ Workers
 hostname. It is ``null`` when no name is available, which is normally a
 shared worker. A ``laa-NNNNN`` hostname shows an LAA even when the name
 is ``null``.
+
+System
+------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 32 32 18
+
+   * - Tool
+     - Description
+     - Parameters
+     - Read-only/Write
+   * - ``system_info``
+     - Tell which subscription the server serves, in which environment
+       (production or staging), the ``lava-cli`` version, and the rights
+       the server acts with. Useful when a tool is refused. Never returns
+       your email, PAT or token. ``lava-cli system whoami`` shows the same
+       rights.
+     - *(none)*
+     - Read-only
 
 Documentation
 -------------

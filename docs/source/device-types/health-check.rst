@@ -16,7 +16,7 @@ output.
 
 .. code-block:: text
 
-   lava-cli device-types health-check get <name>
+   lava-cli device-types health-check get <name> [--revision N]
 
 .. list-table::
    :header-rows: 1
@@ -32,6 +32,9 @@ Example:
 .. code-block:: bash
 
    lava-cli device-types health-check get qemu > qemu-health.yaml
+
+``--revision N`` prints revision ``N`` instead of the latest one; :doc:`configs`
+lists the revisions.
 
 If the device type has no configuration revisions, the command reports an
 error.

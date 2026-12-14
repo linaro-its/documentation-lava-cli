@@ -36,6 +36,10 @@ Flags
      - Set the human-readable display name.
    * - ``--description``
      - Set the description.
+   * - ``--vendor``
+     - Board vendor, for example ``Qualcomm``.
+   * - ``--soc``
+     - System on chip, for example ``QCS6490``.
    * - ``--visibility``
      - Set the visibility setting.
    * - ``--tags``

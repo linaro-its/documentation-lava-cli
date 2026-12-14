@@ -21,3 +21,4 @@ if you do not have those additional permissions.
    update
    template
    health-check
+   configs

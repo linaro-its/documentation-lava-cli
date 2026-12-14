@@ -33,7 +33,23 @@ Flags
    * - ``--state``
      - Filter by job state.
    * - ``--since``
-     - Only jobs from the last N minutes.
+     - Only jobs that started in the last N minutes. Jobs still in the
+       queue haven't started; use :doc:`queue` for those.
+   * - ``--health-check``
+     - Only health-check jobs. ``--health-check=false`` leaves them out.
+   * - ``--description``
+     - Only jobs whose description contains this text (case-insensitive).
+   * - ``--submitted-after``, ``--submitted-before``
+     - Only jobs submitted after or before this time, in ISO 8601 with a
+       time zone, for example ``2026-12-01T00:00:00Z``.
+   * - ``--device-type``
+     - Only jobs requesting this device type. See the note below.
+   * - ``--submitter``
+     - Only jobs with this LAVA submitter username, for example
+       ``lava-health`` for health-checks. See the note below.
+   * - ``--worker``
+     - Only jobs that ran on the devices attached to this worker now. See
+       the note below.
    * - ``--verbose``
      - Show extra columns (submitter, device, start and finish times).
    * - ``--json``
@@ -55,8 +71,11 @@ Examples
    # Only running jobs
    lava-cli jobs list --state Running
 
-   # Jobs submitted in the last hour, with extra detail
+   # Jobs started in the last hour, with extra detail
    lava-cli jobs list --since 60 --verbose
+
+   # Failed jobs of one device type in the last week
+   lava-cli jobs list --device-type bcm2711-rpi-4-b --health Incomplete --since 10080
 
 Output
 ------
@@ -65,3 +84,13 @@ By default a table of ``ID``, ``STATE``, ``HEALTH``, ``SUBMITTER``,
 ``DESCRIPTION`` and ``DEVICE TYPE``. With ``--verbose``, additional
 ``DEVICE``, ``STARTED`` and ``FINISHED`` columns are shown. If no jobs match,
 a message says so.
+
+``--device-type``, ``--submitter`` and ``--worker`` are filtered by
+``lava-cli`` rather than by LAVA: it reads the jobs that match the other
+flags, 100 at a time, until ``--count`` of them match, and reads at most 5000
+jobs. If that limit stops the search, a warning on stderr says the list may
+be incomplete; narrow it with ``--since``, ``--state`` or ``--health``.
+
+``SUBMITTER`` is LAVA's submitter. Every job submitted through the LAVA
+Gateway, including those from ``lava-cli``, shows the Gateway's LAVA account
+there; :doc:`show` names the person who submitted it.

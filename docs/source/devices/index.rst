@@ -17,3 +17,5 @@ subscription and the rights in your authorisation token.
    add
    update
    maintenance
+   dictionary
+   pin

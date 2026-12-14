@@ -59,3 +59,5 @@ Commands that report a job result use these exit codes:
    resubmit
    cancel
    queue
+   stats
+   suites

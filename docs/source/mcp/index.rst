@@ -5,15 +5,31 @@ Start an MCP (Model Context Protocol) server that exposes **exactly the
 calling subscription's existing access** as a set of tools for an MCP
 client such as Claude Desktop or Kiro: the server does not grant any
 rights beyond what the authenticated identity can already see and do
-with ``lava-cli`` itself. Most tools are read-only (listing and
-inspecting jobs, devices, device-types and workers), but a handful
-change LAVA state, including submitting, cancelling or resubmitting
-jobs, and setting device maintenance mode, device-type templates or
-device-type health checks. These state-changing tools are flagged as
-such to the connecting MCP client, but you should know before wiring an
-LLM up to this server that it is capable of taking those actions. See
-:doc:`tools` for the full tool inventory and which tools are read-only
-versus state-changing.
+with ``lava-cli`` itself.
+
+With it, you can ask an assistant to find out why a job failed, rank your
+devices by failure rate, tell a broken board from a failing test, check a
+job definition, or review which device dictionary revision each of your
+LAA devices runs. :doc:`examples` shows requests that work well. These capabilities, the prompts and the
+device dictionary tools need ``lava-cli`` 0.4.0 or later.
+
+Most tools are read-only (listing and inspecting jobs, results, devices,
+device types, device dictionaries and workers). These tools change LAVA
+or LMS state:
+
+* ``job_submit``, ``job_cancel`` and ``job_resubmit``;
+* ``device_maintenance``, ``device_update`` and ``worker_maintenance``;
+* ``device_pin_config``, which changes the dictionary revision one LAA
+  device runs;
+* ``device_type_template_set``, ``device_type_health_check_set`` and
+  ``device_type_update``, which change a device type for every device
+  that uses it.
+
+These state-changing tools are flagged as such to the connecting MCP
+client, and the server tells the assistant not to use them unless you
+asked for the change. You should still know before wiring an LLM up to
+this server that it is capable of taking those actions. See :doc:`tools`
+for the full tool inventory.
 
 Usage
 -----
@@ -77,6 +93,12 @@ VS Code.
 Next steps
 ----------
 
+* :doc:`examples` gives requests to try and what to check in the
+  answers.
+* :doc:`prompts` describes the two ready-made prompts and how to start
+  them in each AI tool.
+* :doc:`dictionaries` explains how LAA device dictionaries, revisions and
+  pins work, and who can change them.
 * :doc:`tools` lists every tool the server exposes, grouped by area, and
   marks which ones change LAVA state.
 * :doc:`clients` shows how to set up Kiro, Codex, Claude Code, Claude
@@ -86,5 +108,8 @@ Next steps
 .. toctree::
    :maxdepth: 1
 
+   examples
+   prompts
+   dictionaries
    tools
    clients
