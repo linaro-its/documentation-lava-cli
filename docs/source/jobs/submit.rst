@@ -47,6 +47,11 @@ Flags
        job ID, for example
        ``https://hub.linaro.com/subscription/sub:<uuid>/lava/jobs/id/<job_id>``.
        The page shows the job as soon as LAVA schedules it on a device.
+   * - ``--public``
+     - Give the job a link to a read-only Solutions Hub page that anyone can
+       open, and print the link. See `Public job links`_.
+   * - ``-y``, ``--yes``
+     - Don't ask for confirmation before submitting a public job.
    * - ``--polling``
      - Polling interval while following logs. Default ``5s``.
    * - ``--start``
@@ -86,6 +91,9 @@ Examples
    # Submit and print a link to the job in Solutions Hub
    lava-cli jobs submit my-test.yaml --no-follow --url
 
+   # Submit a public job and print its public link, for a mailing list post
+   lava-cli jobs submit my-test.yaml --no-follow --public
+
 CI callbacks
 ------------
 
@@ -96,9 +104,37 @@ mode ``--no-follow`` is implied automatically, and only a single definition
 file may be given. See :doc:`../ci/index` for the full CI integration guide
 and ready-to-use pipeline snippets.
 
+.. _public-job-links:
+
+Public job links
+----------------
+
+With ``--public`` the job gets a link such as
+``https://hub.linaro.com/share/lava-job/<token>`` to a read-only page in
+Solutions Hub. Anyone with the link can open it without signing in, so you can
+post it in a mailing list or a bug report in place of a link to the LAVA
+server. The page shows the job's details, test results and log, but not the
+job definition or who submitted it. Log line numbers on the page can be
+clicked to copy a link to one line or a range.
+
+Before a public submit the CLI warns you and asks for confirmation:
+
+- Text in the log that looks like a secret or an email address is replaced
+  with ``[REDACTED]``, but this is best effort. Make sure your job doesn't
+  print credentials.
+- A job can only be made public when you submit it, and the link can't be
+  revoked yet.
+
+Pass ``--yes`` to skip the question, for example in CI. Without a terminal
+and without ``--yes``, the CLI refuses to submit. If the Gateway submitted the
+job but couldn't create its public link, the job ID is printed as usual with a
+warning.
+
 Output
 ------
 
 While following, the submitted job ID (or URL with ``--url``) is written to
 stderr and the formatted logs stream to stdout. With ``--no-follow`` the job
-ID (or URL) is written to stdout.
+ID (or URL) is written to stdout. With ``--public`` the public link takes the
+job ID's place on stdout (or is written to stderr while following), and the
+job ID (or URL) moves to stderr.

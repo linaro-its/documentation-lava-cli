@@ -60,6 +60,11 @@ Flags
        ``target,debug``).
    * - ``--url``
      - Print a link to the job's page in Solutions Hub before streaming logs.
+   * - ``--public``
+     - Give the job a public Solutions Hub link and print it to stderr. See
+       :ref:`public job links <public-job-links>`.
+   * - ``-y``, ``--yes``
+     - Don't ask for confirmation before submitting a public job.
 
 Examples
 --------
