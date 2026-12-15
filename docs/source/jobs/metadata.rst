@@ -1,7 +1,7 @@
 ``lava-cli jobs metadata``
 ==========================
 
-Available from ``lava-cli`` 0.5.0.
+Available from ``lava-cli`` 0.5.1.
 
 Show a job's metadata: what its definition's ``metadata`` block declared,
 mixed with what LAVA recorded while running it, such as the repositories and

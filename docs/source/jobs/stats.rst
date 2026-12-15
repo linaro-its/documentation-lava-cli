@@ -1,7 +1,7 @@
 ``lava-cli jobs stats``
 =======================
 
-Available from ``lava-cli`` 0.4.0.
+Available from ``lava-cli`` 0.5.1.
 
 Count the finished jobs of each device in the subscription and rank the
 devices by failure rate, so you can see which boards fail the most.

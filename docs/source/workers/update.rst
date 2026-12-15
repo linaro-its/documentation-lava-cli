@@ -1,7 +1,7 @@
 ``lava-cli workers update``
 ===========================
 
-Available from ``lava-cli`` 0.5.0.
+Available from ``lava-cli`` 0.5.1.
 
 Set a LAVA worker's health to Maintenance or Active. Active puts a worker
 back in service after :doc:`maintenance`.
