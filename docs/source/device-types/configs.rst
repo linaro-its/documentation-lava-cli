@@ -1,7 +1,7 @@
 ``lava-cli device-types configs``
 =================================
 
-Available from ``lava-cli`` 0.4.0.
+Available from ``lava-cli`` 0.5.1.
 
 List the config revisions of a device type in LMS, newest first. Each
 revision holds a device dictionary and, usually, a health-check job.

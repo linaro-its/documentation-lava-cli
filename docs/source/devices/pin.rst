@@ -1,7 +1,7 @@
 ``lava-cli devices pin`` and ``unpin``
 ======================================
 
-Available from ``lava-cli`` 0.4.0.
+Available from ``lava-cli`` 0.5.1.
 
 Choose which config revision of its device type an LAA device runs. A pinned
 device keeps its revision's dictionary and health-check when new revisions

@@ -1,7 +1,7 @@
 ``lava-cli devices dictionary``
 ===============================
 
-Available from ``lava-cli`` 0.4.0; ``--rendered`` from 0.5.0.
+Available from ``lava-cli`` 0.5.1.
 
 Print the device dictionary an LAA device runs. For a device attached to an
 LAA (Linaro Automation Appliance), the dictionary is managed in LMS as

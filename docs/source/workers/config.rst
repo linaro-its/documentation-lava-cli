@@ -1,7 +1,7 @@
 ``lava-cli workers config``
 ===========================
 
-``get`` is available from ``lava-cli`` 0.5.0.
+``get`` is available from ``lava-cli`` 0.5.1.
 
 Read an LAA worker's dispatcher configuration.
 

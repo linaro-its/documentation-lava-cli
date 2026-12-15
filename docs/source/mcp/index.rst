@@ -11,9 +11,7 @@ With it, you can ask an assistant to find out why a job failed, rank your
 devices by failure rate, tell a broken board from a failing test, check a
 job definition, or review which device dictionary revision each of your
 LAA devices runs. :doc:`examples` shows requests that work well. These capabilities, the prompts and the
-device dictionary tools need ``lava-cli`` 0.4.0 or later; ``job_metadata``,
-``worker_config``, setting a worker back to Active, reading a log from its
-end, error line numbers and test-case metadata need 0.5.0.
+device dictionary tools need ``lava-cli`` 0.5.1 or later.
 
 Most tools are read-only (listing and inspecting jobs, results, devices,
 device types, device dictionaries and workers). These tools change LAVA

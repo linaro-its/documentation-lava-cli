@@ -1,7 +1,7 @@
 ``lava-cli jobs suites``
 ========================
 
-Available from ``lava-cli`` 0.4.0.
+Available from ``lava-cli`` 0.5.1.
 
 List the test suites of a job with the number of passed, failed, skipped and
 unknown test cases in each. LAVA adds a ``lava`` suite holding the result of
