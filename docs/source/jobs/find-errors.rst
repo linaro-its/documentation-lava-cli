@@ -51,4 +51,13 @@ Output
 ------
 
 The matching error log entries, rendered in the same formatted style as
-:doc:`logs`. If the job has no error entries, a message says so.
+:doc:`logs`, each starting with its line number in the log, for example
+``line 190``. With ``--json`` or ``--yaml`` each entry has a ``line`` field.
+To read what led up to an error, pass a smaller number as ``--start`` to
+:doc:`logs`:
+
+.. code-block:: bash
+
+   lava-cli jobs logs 412122 --no-follow --start 140 --end 191
+
+If the job has no error entries, a message says so.

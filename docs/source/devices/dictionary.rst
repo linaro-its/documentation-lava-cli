@@ -1,14 +1,16 @@
 ``lava-cli devices dictionary``
 ===============================
 
-Available from ``lava-cli`` 0.4.0.
+Available from ``lava-cli`` 0.4.0; ``--rendered`` from 0.5.0.
 
 Print the device dictionary an LAA device runs. For a device attached to an
 LAA (Linaro Automation Appliance), the dictionary is managed in LMS as
 numbered config revisions of the device's device type. The device runs the
 revision it is pinned to (see :doc:`pin`), or else the latest one.
 
-Devices on shared workers are refused: their dictionaries are in LAVA only.
+With ``--rendered`` it prints instead the dictionary exactly as LAVA renders
+it for jobs. Devices on shared workers are refused: their dictionaries are in
+LAVA only and describe the lab.
 
 Usage
 -----
@@ -38,6 +40,9 @@ Flags
 
    * - Flag
      - Description
+   * - ``--rendered``
+     - Print the dictionary as LAVA renders it for jobs (YAML), instead of
+       LMS's copy. There is no revision information.
    * - ``--json``
      - Output the dictionary with its revision, pin state, author and
        message as JSON.
@@ -50,6 +55,7 @@ Examples
 .. code-block:: bash
 
    lava-cli devices dictionary laa-00009-k3-am62p5-sk > device.jinja2
+   lava-cli devices dictionary laa-00009-k3-am62p5-sk --rendered > device.yaml
 
 Output
 ------
@@ -59,11 +65,11 @@ for example::
 
    laa-00009-k3-am62p5-sk: k3-am62p5-sk revision 1 (latest 2). The device is pinned to revision 1 of k3-am62p5-sk; it does not follow newer revisions.
 
-This is the copy LMS stores. When LMS sends it to LAVA, it adds a header
-comment, and on hardware revision 3 appliances it rewrites the ``laacli
-button`` commands. ``lava-cli jobs config <job_id>`` shows exactly what a
-job ran with.
+Without ``--rendered``, this is the copy LMS stores. When LMS sends it to
+LAVA, it adds a header comment, and on hardware revision 3 appliances it
+rewrites the ``laacli button`` commands; ``--rendered`` shows the result.
+``lava-cli jobs config <job_id>`` shows exactly what a past job ran with.
 
-A Lab Admin working in a customer subscription may not be able to read the
-customer's appliance in LMS. The command then prints the latest revision of
-the device type and says it couldn't tell whether the device is pinned.
+The LAVA Gateway reads the device's appliance from LMS for you, so the
+revision and pin are shown whichever subscription you see the device
+through, including a Lab Admin working in the Lab subscription.

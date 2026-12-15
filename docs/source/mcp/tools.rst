@@ -38,9 +38,9 @@ further help:
    ``device: "laa-00009-k3-am62p5-sk"`` to see the job's state,
    health, device type and device.
 #. Call ``job_find_errors`` with the same ``job_id`` to pull just the
-   error-level log entries, or ``job_logs`` (with a ``start``/``limit``
-   window) if it needs more surrounding context than the error lines
-   alone provide.
+   error-level log entries with their line numbers, then ``job_logs``
+   (with ``start`` a little before an error's ``line``, or ``start: -100``
+   for the end of the log) for the context around them.
 #. Call ``job_config`` if it needs the exact device, dispatcher or
    environment configuration that ran, to rule out a device-specific
    misconfiguration.
@@ -70,6 +70,7 @@ Jobs
      - ``device``, ``count`` (default 25), ``start``, ``ordering``,
        ``health``, ``state``, ``since``, ``health_check``,
        ``description``, ``submit_time_after``, ``submit_time_before``,
+       ``submitter_email``,
        ``device_type``, ``submitter``, ``worker`` (all optional)
      - Read-only
    * - ``jobs_stats``
@@ -83,7 +84,9 @@ Jobs
    * - ``job_show``
      - Show details for one job: id, description, state, health, device
        type, device, timings, who submitted it, whether it is a
-       health-check, and LAVA's ``failure_comment`` for a failed job.
+       health-check, LAVA's ``failure_comment`` for a failed job, and for
+       an Incomplete job ``error_type`` (for example ``Infrastructure``)
+       and ``error_msg``.
      - ``job_id`` (required), ``device`` (optional)
      - Read-only
    * - ``job_definition``
@@ -96,16 +99,28 @@ Jobs
        used while running one job, directly (nothing written to disk).
      - ``job_id`` (required), ``device`` (optional)
      - Read-only
+   * - ``job_metadata``
+     - Return a job's metadata: what its definition declared and what LAVA
+       recorded while running it, such as the git revisions of the test
+       definitions. Equivalent to ``lava-cli jobs metadata <job_id>``.
+     - ``job_id`` (required), ``device`` (optional)
+     - Read-only
    * - ``job_logs``
      - Fetch a bounded page of a job's structured log entries (``dt``,
-       ``lvl``, ``msg``). Does not fetch the entire log by default.
+       ``lvl``, ``msg``). Does not fetch the entire log by default. A
+       negative ``start`` counts back from the end: ``-100`` for the last
+       100 lines. The answer has ``start``, ``count`` and ``total``, the
+       number of lines the log has now.
      - ``job_id`` (required), ``device`` (optional), ``start`` (optional,
        default 0), ``limit`` (optional, default 2000)
      - Read-only
    * - ``job_find_errors``
-     - Return the error-level log entries for one job. Equivalent to
+     - Return the error-level log entries for one job, the last ``limit``
+       of them, with ``count``. Each has ``line``, its index in the log,
+       to read the lines before it with ``job_logs``. Equivalent to
        ``lava-cli jobs find-errors``.
-     - ``job_id`` (required), ``device`` (optional)
+     - ``job_id`` (required), ``device`` (optional), ``limit`` (optional,
+       default 100)
      - Read-only
    * - ``job_suites``
      - List the test suites of one job with their number of passed,
@@ -116,10 +131,11 @@ Jobs
    * - ``job_results``
      - Fetch one page of a job's test results, grouped by suite,
        optionally filtered to a suite, a case or a result. Each case
-       gives the log lines it came from.
+       gives the log lines it came from; ``metadata: true`` adds its LAVA
+       metadata, which holds a failure's details.
      - ``job_id`` (required), ``device``, ``suite``, ``case``, ``result``
-       (for example ``fail``), ``start``, ``limit`` (default 100) (all
-       optional)
+       (for example ``fail``), ``start``, ``limit`` (default 100),
+       ``metadata`` (default false) (all optional)
      - Read-only
    * - ``job_validate``
      - Check a job definition against LAVA's schema without submitting
@@ -162,10 +178,12 @@ Notes on ``jobs_list``:
   answer has ``scan_limit_reached: true``. Narrowing the request with
   ``since``, ``state`` or ``health`` avoids it.
 * ``worker`` means the devices attached to that worker now.
-* ``submitter`` is the LAVA username that submitted the job, for example
-  ``lava-health`` for health-checks. Every job submitted through the LAVA
-  Gateway, including those from ``lava-cli``, carries the Gateway's LAVA
-  account here. ``job_show`` names the person who submitted it.
+* ``submitter`` is the person who submitted the job through the LAVA
+  Gateway, including from ``lava-cli``, as the Gateway recorded it, or the
+  LAVA username for jobs submitted directly to LAVA, for example
+  ``lava-health`` for health-checks.
+* ``submitter_email`` keeps the jobs a person submitted through the
+  Gateway. LAVA applies it, so it needs no scan.
 
 Devices
 -------
@@ -317,9 +335,11 @@ permissions work.
    * - ``device_dictionary``
      - Return the device dictionary an LAA device runs, with the config
        revision, whether the device is pinned to it, and the latest
-       revision. Devices on shared workers are refused. Equivalent to
-       ``lava-cli devices dictionary <hostname>``.
-     - ``hostname`` (required)
+       revision; or, with ``rendered: true``, the dictionary as LAVA
+       renders it for jobs. Devices on shared workers are refused.
+       Equivalent to ``lava-cli devices dictionary <hostname>
+       [--rendered]``.
+     - ``hostname`` (required), ``rendered`` (optional, default false)
      - Read-only
    * - ``device_type_configs``
      - List a device type's config revisions, newest first, without their
@@ -369,12 +389,21 @@ Workers
        ``lava-cli workers show <hostname>``.
      - ``hostname`` (required)
      - Read-only
-   * - ``worker_maintenance``
-     - Put a shared worker in Maintenance. Equivalent to ``lava-cli
-       workers maintenance <hostname>``. Its devices stop starting new
-       jobs; the jobs they are running carry on and are listed as
-       ``running_jobs``. No tool sets the worker back to Active.
+   * - ``worker_config``
+     - Return an LAA worker's ``dispatcher`` (``dispatcher.yaml``) and
+       ``env`` (``env.yaml``) files as LAVA stores them now, to compare
+       with ``job_config``. Shared workers are refused. Equivalent to
+       ``lava-cli workers config get`` and ``workers env get``.
      - ``hostname`` (required)
+     - Read-only
+   * - ``worker_maintenance``
+     - Put a worker in Maintenance, or back to Active. Equivalent to
+       ``lava-cli workers maintenance <hostname>`` and ``workers update
+       <hostname> --health``. In Maintenance its devices stop starting new
+       jobs; the jobs they are running carry on and are listed as
+       ``running_jobs``.
+     - ``hostname`` (required), ``health`` (optional: ``Maintenance``,
+       the default, or ``Active``)
      - Write
 
 ``hostname`` is the LAVA worker hostname (e.g. ``laa-00046``).

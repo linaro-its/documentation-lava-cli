@@ -42,6 +42,9 @@ Flags
    * - ``--result``
      - Only test cases with this result, for example ``fail``. Suites left
        without cases are dropped.
+   * - ``--metadata``
+     - Include each test case's LAVA metadata, which holds the details of a
+       failure. Shown with ``--json`` or ``--yaml``.
    * - ``--json``
      - Output as JSON.
    * - ``--yaml``
@@ -60,6 +63,9 @@ Examples
 
    # A single test case within a suite
    lava-cli jobs results 412122 smoke-tests boot
+
+   # LAVA's own record of why the job failed
+   lava-cli jobs results 412122 lava job --metadata --yaml
 
 Output
 ------
