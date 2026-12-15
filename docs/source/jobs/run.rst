@@ -59,7 +59,7 @@ Flags
      - Comma-separated list of log levels to show (for example
        ``target,debug``).
    * - ``--url``
-     - Print the full job URL before streaming logs.
+     - Print a link to the job's page in Solutions Hub before streaming logs.
 
 Examples
 --------

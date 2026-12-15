@@ -43,7 +43,10 @@ Flags
    * - ``--no-follow``
      - Print the job ID and return immediately without streaming logs.
    * - ``--url``
-     - Print the full job URL instead of the bare job ID.
+     - Print a link to the job's page in Solutions Hub instead of the bare
+       job ID, for example
+       ``https://hub.linaro.com/subscription/sub:<uuid>/lava/jobs/id/<job_id>``.
+       The page shows the job as soon as LAVA schedules it on a device.
    * - ``--polling``
      - Polling interval while following logs. Default ``5s``.
    * - ``--start``
@@ -80,7 +83,7 @@ Examples
    # Submit several definitions at once
    lava-cli jobs submit test-a.yaml test-b.yaml
 
-   # Submit and print the full job URL
+   # Submit and print a link to the job in Solutions Hub
    lava-cli jobs submit my-test.yaml --no-follow --url
 
 CI callbacks
