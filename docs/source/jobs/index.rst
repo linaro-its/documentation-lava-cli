@@ -56,6 +56,7 @@ Commands that report a job result use these exit codes:
    find-errors
    definition
    config
+   metadata
    resubmit
    cancel
    queue

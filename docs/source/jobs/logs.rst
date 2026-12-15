@@ -42,10 +42,12 @@ Flags
    * - ``--no-follow``
      - Fetch a single snapshot of the logs and exit without polling.
    * - ``--start``
-     - Start line offset. Default ``0``.
+     - Start line offset. Default ``0``. With ``--no-follow``, a negative
+       value counts back from the end of the log: ``--start -100`` shows the
+       last 100 lines.
    * - ``--end``
      - End line (only applies with ``--no-follow``). Defaults to
-       ``start + 2000``.
+       ``start + 2000``. Can't be combined with a negative ``--start``.
    * - ``--raw``
      - Output the raw YAML log list instead of the formatted view.
    * - ``--filters``
@@ -72,6 +74,9 @@ Examples
 
    # Grab a snapshot of the first 500 lines
    lava-cli jobs logs 412122 --no-follow --start 0 --end 500
+
+   # The last 100 lines, where a failed job's error usually is
+   lava-cli jobs logs 412122 --no-follow --start -100
 
    # Only show device console and error output
    lava-cli jobs logs 412122 --filters target,error

@@ -52,5 +52,8 @@ A confirmation that names the device type and revision. LAVA picks the
 change up when LMS next syncs the appliance: at once when the appliance
 record changes, otherwise within an hour.
 
-You need the right to update the device's appliance in LMS. Devices on
-shared workers are refused.
+You need the LAVA device update permission and the LMS appliance update
+permission. The LAVA Gateway then makes the change in LMS, using its own LMS
+account when LMS files the appliance under another subscription than the one
+you see the device through, as for a Lab Admin working in the Lab
+subscription. Devices on shared workers are refused.

@@ -52,10 +52,13 @@ Output
 
 A key/value listing of ``id``, ``description``, ``state``, ``health``,
 ``health-check``, ``submitter``, ``device-type``, ``device``, ``submitted``,
-``started``, ``finished`` and ``failure``.
+``started``, ``finished``, ``failure``, ``error-type`` and ``error-msg``.
 
 ``submitter`` is the person who submitted the job through the LAVA Gateway,
 as the Gateway recorded it; for other jobs it is LAVA's submitter.
 ``failure`` is LAVA's failure comment for a failed job, which usually names
-the step LAVA was running when the job failed. ``--json`` and ``--yaml`` also
+the step LAVA was running when the job failed. For an Incomplete job,
+``error-type`` is LAVA's classification of the failure (for example
+``Infrastructure``, ``Job`` or ``Test``) and ``error-msg`` its message, read
+from the job's results. ``--json`` and ``--yaml`` also
 include the job's priority, tags and failure tags.

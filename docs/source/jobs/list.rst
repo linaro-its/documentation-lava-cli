@@ -45,8 +45,13 @@ Flags
    * - ``--device-type``
      - Only jobs requesting this device type. See the note below.
    * - ``--submitter``
-     - Only jobs with this LAVA submitter username, for example
-       ``lava-health`` for health-checks. See the note below.
+     - Only jobs with this submitter, as the ``SUBMITTER`` column shows it:
+       the person's name for jobs submitted through the LAVA Gateway, the
+       LAVA username otherwise, for example ``lava-health`` for
+       health-checks. See the note below.
+   * - ``--submitter-email``
+     - Only jobs submitted through the LAVA Gateway by the person with this
+       email address. Filtered by LAVA.
    * - ``--worker``
      - Only jobs that ran on the devices attached to this worker now. See
        the note below.
@@ -91,6 +96,8 @@ flags, 100 at a time, until ``--count`` of them match, and reads at most 5000
 jobs. If that limit stops the search, a warning on stderr says the list may
 be incomplete; narrow it with ``--since``, ``--state`` or ``--health``.
 
-``SUBMITTER`` is LAVA's submitter. Every job submitted through the LAVA
-Gateway, including those from ``lava-cli``, shows the Gateway's LAVA account
-there; :doc:`show` names the person who submitted it.
+``SUBMITTER`` is the person who submitted the job through the LAVA Gateway,
+including from ``lava-cli``, as the Gateway recorded it: their name, or their
+email or user ID if the name isn't known. Jobs submitted directly to LAVA,
+such as health-checks, show LAVA's submitter. ``--submitter-email`` is
+filtered by LAVA, so it doesn't need the scan described above.

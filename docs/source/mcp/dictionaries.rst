@@ -9,8 +9,9 @@ which is also where Solutions Hub's device type pages read it from.
 ``lava-cli mcp`` reads and pins those dictionaries for you.
 
 Devices on shared workers keep their dictionaries in LAVA only. No tool
-can read or change them; ``job_config`` still shows the configuration a
-past job ran with.
+can read or change them, because they describe the lab and can hold
+credentials; ``job_config`` still shows the configuration a past job ran
+with.
 
 Revisions and pins
 ------------------
@@ -62,8 +63,9 @@ What LAVA receives
 ``device_dictionary`` returns the dictionary as LMS stores it. When LMS
 sends it to LAVA, it adds a header comment naming the device type and
 revision, and on hardware revision 3 appliances it rewrites the
-``laacli button`` commands. To see exactly what a job ran with, use
-``job_config``.
+``laacli button`` commands. ``device_dictionary`` with ``rendered: true``
+returns what LAVA renders from it for the next jobs; to see exactly what a
+past job ran with, use ``job_config``.
 
 LMS sets one health-check per device type on each LAVA instance, taken
 from whichever appliance it synced last. If appliances of one device type
@@ -85,9 +87,12 @@ unchanged:
   permissions on a device type as ``perms``: ``C`` lets you add
   revisions, ``U`` change the device type's details, ``D`` delete
   revisions.
-* Pinning a device needs the right to update its appliance in LMS.
+* Pinning a device needs the LAVA device update permission and the LMS
+  appliance update permission.
 
-Lab administrators working in a customer's subscription can't read the
-customer's appliances in LMS. ``device_dictionary`` then returns the
-latest revision of the device's device type and says that it couldn't
-tell whether the device is pinned.
+LMS files an appliance under its owner's subscription, so a Lab
+administrator working in the Lab subscription can't read the customer's
+appliance in LMS directly. The LAVA Gateway reads and pins it for you, with
+its own LMS account, once it has checked you can use the device, so
+``device_dictionary`` and ``device_pin_config`` work the same in either
+subscription.
