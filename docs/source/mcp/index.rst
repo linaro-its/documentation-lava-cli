@@ -18,6 +18,8 @@ device types, device dictionaries and workers). These tools change LAVA
 or LMS state:
 
 * ``job_submit``, ``job_cancel`` and ``job_resubmit``;
+* ``job_share`` and ``job_unshare``, which make a job public or revoke its
+  public link;
 * ``device_maintenance``, ``device_update`` and ``worker_maintenance``;
 * ``device_pin_config``, which changes the dictionary revision one LAA
   device runs;

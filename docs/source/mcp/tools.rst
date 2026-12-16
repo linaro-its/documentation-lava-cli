@@ -166,6 +166,17 @@ Jobs
        streaming logs.
      - ``job_id`` (required), ``device`` (optional)
      - Write
+   * - ``job_share``
+     - Make a job public. Equivalent to ``lava-cli jobs share --yes
+       <job_id>``. Returns ``public_url``, and ``created`` (false if the job
+       was already public). Logs are redacted on a best-effort basis only.
+     - ``job_id`` (required), ``device`` (optional)
+     - Write
+   * - ``job_unshare``
+     - Revoke a job's public link. Equivalent to ``lava-cli jobs unshare
+       <job_id>``.
+     - ``job_id`` (required), ``device`` (optional)
+     - Write
 
 Notes on ``jobs_list``:
 

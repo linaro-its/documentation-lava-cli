@@ -59,6 +59,8 @@ Commands that report a job result use these exit codes:
    metadata
    resubmit
    cancel
+   share
+   unshare
    queue
    stats
    suites

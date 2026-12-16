@@ -122,8 +122,8 @@ Before a public submit the CLI warns you and asks for confirmation:
 - Text in the log that looks like a secret or an email address is replaced
   with ``[REDACTED]``, but this is best effort. Make sure your job doesn't
   print credentials.
-- A job can only be made public when you submit it, and the link can't be
-  revoked yet.
+- You can revoke the link later with :doc:`unshare`, and make jobs you
+  submitted without ``--public`` public with :doc:`share`.
 
 Pass ``--yes`` to skip the question, for example in CI. Without a terminal
 and without ``--yes``, the CLI refuses to submit. If the Gateway submitted the
