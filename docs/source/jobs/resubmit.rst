@@ -38,7 +38,8 @@ Flags
    * - ``--no-follow``
      - Print the new job ID and exit without streaming logs.
    * - ``--url``
-     - Print the full job URL instead of the bare ID.
+     - Print a link to the new job's page in Solutions Hub instead of the
+       bare ID.
    * - ``--polling``
      - Polling interval while following logs. Default ``5s``.
    * - ``--start``
